@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="680" viewBox="0 0 1200 680" role="img" aria-label="MindVM terminal demo">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0c1430"/>
+      <stop offset="0.55" stop-color="#080d1c"/>
+      <stop offset="1" stop-color="#060912"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6366f1"/>
+      <stop offset="1" stop-color="#22d3ee"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="1200" height="680" rx="20" fill="url(#bg)"/>
+  <rect x="1" y="1" width="1198" height="678" rx="20" fill="none" stroke="#1e293b" stroke-width="2"/>
+  <rect x="1" y="1" width="1198" height="44" rx="20" fill="#0f172a"/>
+  <rect x="1" y="25" width="1198" height="20" fill="#0f172a"/>
+  <line x1="0" y1="45" x2="1200" y2="45" stroke="#1e293b"/>
+  <circle cx="28" cy="23" r="6" fill="#f87171"/>
+  <circle cx="50" cy="23" r="6" fill="#fbbf24"/>
+  <circle cx="72" cy="23" r="6" fill="#34d399"/>
+  <text x="600" y="28" text-anchor="middle" font-family="Consolas, 'Cascadia Code', Menlo, monospace" font-size="13" fill="#7c8ea8">MindVM — python start.py</text>
+  <rect x="36" y="60" width="1128" height="2" fill="url(#edge)" opacity="0.55"/>
+
+  <g font-family="Consolas, 'Cascadia Code', Menlo, monospace" font-size="15.5" fill="#dbe6f5">
+    <text x="36" y="94"><tspan fill="#34d399">$</tspan> python start.py</text>
+    <rect x="36" y="108" width="600" height="44" rx="10" fill="#0d1b33" stroke="#1e4a66" stroke-width="1.2"/>
+    <text x="56" y="136" fill="#22d3ee">◈</text>
+    <text x="80" y="136" font-weight="bold" fill="#e5edf9">MindVM — context virtual memory for AI agents</text>
+    <text x="36" y="184" fill="#7c8ea8">  budget 720 tok/step · 10 synthetic docs · offline · zero dependencies</text>
+
+    <text x="36" y="236" fill="#22d3ee">  ▸ <tspan fill="#e5edf9" font-weight="bold">main~breadth</tspan><tspan fill="#7c8ea8">  (strategy = breadth)</tspan></text>
+    <text x="36" y="262" fill="#7c8ea8">    #02 <tspan fill="#93c5fd">ctx.search</tspan>    "Sponge Blocks cost &amp; benefit"        <tspan fill="#64748b">[645/720 tok]</tspan></text>
+    <text x="36" y="286" fill="#7c8ea8">    #03 <tspan fill="#93c5fd">ctx.open</tspan>      p3                  <tspan fill="#fca5a5">⚡ page fault ×1</tspan> <tspan fill="#64748b">[678/720 tok]</tspan></text>
+    <text x="36" y="310" fill="#7c8ea8">    #04 <tspan fill="#93c5fd">skill.read</tspan>    calc                <tspan fill="#fca5a5">⚡ page fault ×1</tspan> <tspan fill="#64748b">[715/720 tok]</tspan></text>
+    <text x="36" y="334" fill="#7c8ea8">    #05 <tspan fill="#93c5fd">skill.invoke</tspan>  9.6 / 2.4                              <tspan fill="#64748b">[715/720 tok]</tspan></text>
+    <text x="36" y="358" fill="#64748b">    …  22 turns: search → open → calc → remember → recall → answer</text>
+    <text x="36" y="382" fill="#7c8ea8">    #24 <tspan fill="#34d399">✔ final answer</tspan>  (476 tokens)</text>
+    <text x="36" y="410" fill="#7c8ea8">  ▸ <tspan fill="#e5edf9">main~risk</tspan>  (strategy = risk)   <tspan fill="#64748b">…</tspan>   ▸ <tspan fill="#e5edf9">main~depth</tspan>  (strategy = depth)   <tspan fill="#64748b">…</tspan></text>
+
+    <text x="36" y="446" fill="#e5edf9" font-weight="bold">  [3/4] Tournament — 100-point rubric</text>
+    <text x="36" y="472" fill="#7c8ea8">    breadth  main~breadth  <tspan fill="#fbbf24" font-weight="bold">100.00 👑</tspan>  coverage 15/15 · payback 25/25 · cites 15/15</text>
+    <text x="36" y="496" fill="#7c8ea8">    risk     main~risk     <tspan fill="#c4b5fd"> 71.67</tspan>      depth    main~depth   <tspan fill="#c4b5fd"> 66.67</tspan></text>
+
+    <text x="36" y="532" fill="#e5edf9" font-weight="bold">  [4/4] Context VM stats (champion branch)</text>
+    <text x="36" y="558" fill="#7c8ea8">    budget 720 · turns 22 · peak 719 tok · <tspan fill="#fbbf24">8 page faults</tspan> · 39 evictions</text>
+    <text x="36" y="584" fill="#7c8ea8">    context tokens: <tspan fill="#e5edf9">15,422</tspan> vs full-context baseline <tspan fill="#e5edf9">71,010</tspan>  →  <tspan fill="#34d399" font-weight="bold">−78.3%</tspan></text>
+    <text x="36" y="618" fill="#7c8ea8">    fork: <tspan fill="#e5edf9">0.36 ms</tspan> · 0 pages copied     parallel: <tspan fill="#e5edf9">1.42×</tspan> (108% of CPU ceiling)     dashboard: <tspan fill="#e5edf9">220 QPS</tspan></text>
+    <text x="36" y="650" fill="#64748b">    → open dashboard:  python start.py dash    http://127.0.0.1:8765/</text>
+  </g>
+</svg>

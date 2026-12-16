@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-label="MindVM social preview">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1533"/>
+      <stop offset="0.55" stop-color="#080d1c"/>
+      <stop offset="1" stop-color="#05131a"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#6366f1" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#6366f1" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="logo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6366f1"/>
+      <stop offset="1" stop-color="#22d3ee"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <circle cx="1240" cy="40" r="360" fill="url(#glow1)"/>
+  <circle cx="80" cy="620" r="320" fill="url(#glow2)"/>
+
+  <g font-family="'Segoe UI', 'Microsoft YaHei', system-ui, sans-serif">
+    <rect x="64" y="52" width="64" height="64" rx="18" fill="url(#logo)"/>
+    <text x="96" y="96" text-anchor="middle" font-size="34" fill="#ffffff">◈</text>
+    <text x="146" y="84" font-size="38" font-weight="800" fill="#eef4ff">MindVM</text>
+    <text x="147" y="110" font-size="15" fill="#8fa3bf">github.com/bo117/MindVM</text>
+
+    <text x="64" y="232" font-size="52" font-weight="800" fill="#ffffff">Virtual memory for AI agents' context.</text>
+    <text x="64" y="284" font-size="22" fill="#a9bcd8">Hard-budget context paging · O(1) copy-on-write branches</text>
+    <text x="64" y="318" font-size="22" fill="#a9bcd8">Tournament selection over agent trajectories · pure Python stdlib</text>
+
+    <rect x="64" y="378" width="352" height="128" rx="18" fill="#111c36" stroke="#2b3b5a" stroke-width="1.5"/>
+    <text x="88" y="438" font-size="40" font-weight="800" fill="#22d3ee">−78.3%</text>
+    <text x="88" y="470" font-size="15.5" fill="#9fb3d1">context tokens vs full-context</text>
+    <text x="88" y="491" font-size="15.5" fill="#9fb3d1">baseline (15,422 vs 71,010)</text>
+
+    <rect x="464" y="378" width="352" height="128" rx="18" fill="#111c36" stroke="#2b3b5a" stroke-width="1.5"/>
+    <text x="488" y="438" font-size="40" font-weight="800" fill="#a78bfa">0.36 ms</text>
+    <text x="488" y="470" font-size="15.5" fill="#9fb3d1">fork a branch · 0 pages copied</text>
+    <text x="488" y="491" font-size="15.5" fill="#9fb3d1">sub-ms even at 12× page pool</text>
+
+    <rect x="864" y="378" width="352" height="128" rx="18" fill="#111c36" stroke="#2b3b5a" stroke-width="1.5"/>
+    <text x="888" y="438" font-size="40" font-weight="800" fill="#fbbf24">220 QPS</text>
+    <text x="888" y="470" font-size="15.5" fill="#9fb3d1">local dashboard under load</text>
+    <text x="888" y="491" font-size="15.5" fill="#9fb3d1">16 threads · 0 errors</text>
+
+    <text x="64" y="574" font-size="18.5" font-weight="600" fill="#22d3ee">python start.py</text>
+    <text x="242" y="574" font-size="18.5" fill="#9fb3d1">→ offline demo in one command</text>
+    <text x="1216" y="574" text-anchor="end" font-size="16.5" fill="#8fa3bf">MIT · zero dependencies · deterministic</text>
+  </g>
+</svg>

@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="610" viewBox="0 0 1200 610" role="img" aria-label="MindVM architecture">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0c1630"/>
+      <stop offset="1" stop-color="#070b16"/>
+    </linearGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6366f1"/>
+      <stop offset="1" stop-color="#22d3ee"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#818cf8"/>
+    </marker>
+    <marker id="arrow2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1200" height="610" rx="18" fill="url(#bg)"/>
+  <rect x="1" y="1" width="1198" height="608" rx="18" fill="none" stroke="#1e293b" stroke-width="2"/>
+
+  <g font-family="'Segoe UI', 'Microsoft YaHei', system-ui, sans-serif">
+    <text x="46" y="52" font-size="25" font-weight="700" fill="#e5edf9">MindVM architecture</text>
+    <text x="46" y="78" font-size="13.5" fill="#8fa3bf">One agent kernel: paged context · copy-on-write branches · tournament selection</text>
+
+    <!-- checkpoint -->
+    <rect x="400" y="102" width="400" height="46" rx="12" fill="#151f3d" stroke="#6366f1" stroke-width="1.5"/>
+    <text x="600" y="130" text-anchor="middle" font-size="14.5" font-weight="600" fill="#e5edf9">Shared task checkpoint · step #01</text>
+    <text x="816" y="120" font-size="12.5" fill="#a78bfa">fork: O(1) · 0 pages copied</text>
+    <text x="816" y="138" font-size="12.5" fill="#8fa3bf">rewind / diff / replay supported</text>
+
+    <!-- fork arrows -->
+    <line x1="500" y1="148" x2="200" y2="192" stroke="#818cf8" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="600" y1="148" x2="600" y2="192" stroke="#818cf8" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="700" y1="148" x2="1000" y2="192" stroke="#818cf8" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <!-- branch 1 -->
+    <rect x="50" y="196" width="300" height="118" rx="14" fill="#111c36" stroke="#f59e0b" stroke-width="1.6"/>
+    <text x="68" y="224" font-size="14.5" font-weight="700" fill="#e5edf9">main~breadth</text>
+    <rect x="268" y="208" width="66" height="22" rx="11" fill="#3b2f0b" stroke="#fbbf24"/>
+    <text x="301" y="223" text-anchor="middle" font-size="12" font-weight="700" fill="#fbbf24">100 👑</text>
+    <text x="68" y="247" font-size="12" fill="#8fa3bf">read all three plans + budget → verify rules</text>
+    <rect x="68" y="260" width="70" height="22" rx="6" fill="#1e293b"/><text x="103" y="275" text-anchor="middle" font-size="10.5" fill="#93c5fd">search</text>
+    <rect x="144" y="260" width="60" height="22" rx="6" fill="#1e293b"/><text x="174" y="275" text-anchor="middle" font-size="10.5" fill="#93c5fd">open</text>
+    <rect x="210" y="260" width="52" height="22" rx="6" fill="#1e293b"/><text x="236" y="275" text-anchor="middle" font-size="10.5" fill="#93c5fd">calc</text>
+    <rect x="268" y="260" width="66" height="22" rx="6" fill="#1e293b"/><text x="301" y="275" text-anchor="middle" font-size="10.5" fill="#c4b5fd">remember</text>
+    <text x="68" y="302" font-size="11.5" fill="#7c8ea8">22 turns · 8 page faults · peak 719/720 tok</text>
+
+    <!-- branch 2 -->
+    <rect x="450" y="196" width="300" height="118" rx="14" fill="#111c36" stroke="#334155" stroke-width="1.6"/>
+    <text x="468" y="224" font-size="14.5" font-weight="700" fill="#e5edf9">main~risk</text>
+    <rect x="668" y="208" width="62" height="22" rx="11" fill="#172554" stroke="#60a5fa"/>
+    <text x="699" y="223" text-anchor="middle" font-size="12" font-weight="700" fill="#93c5fd">71.67</text>
+    <text x="468" y="247" font-size="12" fill="#8fa3bf">risk-first; all risks, two cost briefs</text>
+    <rect x="468" y="260" width="70" height="22" rx="6" fill="#1e293b"/><text x="503" y="275" text-anchor="middle" font-size="10.5" fill="#93c5fd">search</text>
+    <rect x="544" y="260" width="60" height="22" rx="6" fill="#1e293b"/><text x="574" y="275" text-anchor="middle" font-size="10.5" fill="#93c5fd">open</text>
+    <rect x="610" y="260" width="52" height="22" rx="6" fill="#1e293b"/><text x="636" y="275" text-anchor="middle" font-size="10.5" fill="#93c5fd">calc</text>
+    <rect x="668" y="260" width="66" height="22" rx="6" fill="#1e293b"/><text x="701" y="275" text-anchor="middle" font-size="10.5" fill="#c4b5fd">remember</text>
+    <text x="468" y="302" font-size="11.5" fill="#7c8ea8">18 turns · misses one payback → 71.67</text>
+
+    <!-- branch 3 -->
+    <rect x="850" y="196" width="300" height="118" rx="14" fill="#111c36" stroke="#334155" stroke-width="1.6"/>
+    <text x="868" y="224" font-size="14.5" font-weight="700" fill="#e5edf9">main~depth</text>
+    <rect x="1068" y="208" width="62" height="22" rx="11" fill="#172554" stroke="#60a5fa"/>
+    <text x="1099" y="223" text-anchor="middle" font-size="12" font-weight="700" fill="#93c5fd">66.67</text>
+    <text x="868" y="247" font-size="12" fill="#8fa3bf">deep dive on two plans; skips the third</text>
+    <rect x="868" y="260" width="70" height="22" rx="6" fill="#1e293b"/><text x="903" y="275" text-anchor="middle" font-size="10.5" fill="#93c5fd">search</text>
+    <rect x="944" y="260" width="60" height="22" rx="6" fill="#1e293b"/><text x="974" y="275" text-anchor="middle" font-size="10.5" fill="#93c5fd">open</text>
+    <rect x="1010" y="260" width="52" height="22" rx="6" fill="#1e293b"/><text x="1036" y="275" text-anchor="middle" font-size="10.5" fill="#93c5fd">calc</text>
+    <rect x="1068" y="260" width="66" height="22" rx="6" fill="#1e293b"/><text x="1101" y="275" text-anchor="middle" font-size="10.5" fill="#c4b5fd">remember</text>
+    <text x="868" y="302" font-size="11.5" fill="#7c8ea8">16 turns · partial coverage → 66.67</text>
+
+    <!-- connectors down -->
+    <line x1="200" y1="314" x2="200" y2="336" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow2)"/>
+    <line x1="600" y1="314" x2="600" y2="336" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow2)"/>
+    <line x1="1000" y1="314" x2="1000" y2="336" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow2)"/>
+
+    <!-- VMM panel -->
+    <rect x="50" y="342" width="1100" height="136" rx="14" fill="#0f1a30" stroke="#334155" stroke-width="1.5"/>
+    <text x="72" y="371" font-size="15" font-weight="700" fill="#e5edf9">Context VMM — hard token budget</text>
+    <text x="1128" y="371" text-anchor="end" font-size="12" fill="#8fa3bf">every step persists its manifest → replayable in the dashboard</text>
+
+    <rect x="72" y="386" width="470" height="20" rx="6" fill="#1e293b"/>
+    <rect x="72" y="386" width="38" height="20" rx="6" fill="#cbd5e1"/>
+    <rect x="111" y="386" width="30" height="20" fill="#f59e0b"/>
+    <rect x="142" y="386" width="122" height="20" fill="#38bdf8"/>
+    <rect x="265" y="386" width="112" height="20" fill="#64748b"/>
+    <rect x="378" y="386" width="92" height="20" fill="#a78bfa"/>
+    <rect x="471" y="386" width="71" height="20" rx="6" fill="#34d399"/>
+    <text x="72" y="424" font-size="11.5" fill="#8fa3bf">system · task · doc · tool_result · memory · skill   (used 719 / 720 tok)</text>
+
+    <text x="566" y="400" font-size="12.3" fill="#cbd5e1">score = BM25 + recency + importance + access</text>
+    <text x="566" y="421" font-size="12.3" fill="#cbd5e1">MMR diversity · greedy packing within budget</text>
+    <rect x="566" y="434" width="304" height="26" rx="7" fill="#2a1519" stroke="#7f1d1d"/>
+    <text x="578" y="451" font-size="11.3" fill="#fca5a5">⚡ page fault: ctx.open(p3) → swap in, evict lowest</text>
+
+    <rect x="886" y="384" width="240" height="76" rx="10" fill="#0b1224" stroke="#1e293b"/>
+    <text x="900" y="406" font-size="11.5" fill="#7c8ea8">BRANCH ISOLATION</text>
+    <text x="900" y="426" font-size="12" fill="#c4b5fd">memories scoped by origin_branch</text>
+    <text x="900" y="445" font-size="12" fill="#c4b5fd">candidate futures stay isolated</text>
+
+    <!-- connectors down -->
+    <line x1="300" y1="478" x2="300" y2="498" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow2)"/>
+    <line x1="900" y1="478" x2="900" y2="498" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow2)"/>
+
+    <!-- page pool -->
+    <rect x="50" y="502" width="530" height="82" rx="14" fill="#111c36" stroke="#334155" stroke-width="1.5"/>
+    <text x="70" y="529" font-size="14" font-weight="700" fill="#e5edf9">Page pool · SQLite WAL · immutable pages</text>
+    <text x="70" y="550" font-size="12" fill="#8fa3bf">docs · skills · task/answer · tool results · lineage-scoped memories</text>
+    <text x="70" y="569" font-size="12" fill="#8fa3bf">content-addressed dedup (sha256) · memory GC merges near-duplicates</text>
+
+    <!-- interfaces -->
+    <rect x="620" y="502" width="530" height="82" rx="14" fill="#111c36" stroke="#334155" stroke-width="1.5"/>
+    <text x="640" y="529" font-size="14" font-weight="700" fill="#e5edf9">Interfaces · one kernel</text>
+    <text x="640" y="550" font-size="12" fill="#8fa3bf">CLI · dashboard (220 QPS, 0 errors) · MCP stdio (12 tools)</text>
+    <text x="640" y="569" font-size="12" fill="#8fa3bf">4-process tournaments on one page pool: 1.42× (108% of CPU ceiling)</text>
+  </g>
+</svg>
