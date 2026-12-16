@@ -1,0 +1,825 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MindVM · 思维虚拟机</title>
+<style>
+:root{
+  --bg:#070b16; --panel:rgba(15,23,42,.72); --panel2:rgba(15,23,42,.5);
+  --line:rgba(148,163,184,.16); --line2:rgba(148,163,184,.28);
+  --text:#e5edf9; --muted:#8fa3bf; --faint:#64748b;
+  --accent:#6366f1; --cyan:#22d3ee; --green:#34d399; --amber:#f59e0b;
+  --pink:#f472b6; --violet:#a78bfa; --sky:#38bdf8; --slate:#64748b; --red:#f87171;
+  --mono:Consolas,"Cascadia Code",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  min-height:100vh; color:var(--text); font-size:14px; line-height:1.55;
+  font-family:"Segoe UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+  background:
+    radial-gradient(1100px 560px at 12% -8%, #182655 0%, transparent 62%),
+    radial-gradient(900px 520px at 105% -5%, #0d3340 0%, transparent 58%),
+    var(--bg);
+  background-attachment:fixed;
+}
+a{color:var(--cyan)}
+.muted{color:var(--muted)} .small{font-size:12px}
+h1,h2,h3{margin:0;font-weight:650}
+button{font:inherit;cursor:pointer}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:rgba(148,163,184,.25);border-radius:8px}
+::-webkit-scrollbar-track{background:transparent}
+
+header{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  padding:18px 26px 12px;max-width:1720px;margin:0 auto;
+}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{
+  width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-size:22px;
+  background:linear-gradient(135deg,#6366f1,#22d3ee); color:#fff;
+  box-shadow:0 0 30px rgba(99,102,241,.55), inset 0 0 0 1px rgba(255,255,255,.25);
+}
+.brand h1{font-size:21px;letter-spacing:.4px}
+.brand .ver{font-size:11px;font-weight:500;color:var(--cyan);background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.3);padding:1px 6px;border-radius:99px;vertical-align:middle;margin-left:4px}
+.brand p{margin:1px 0 0;font-size:12px;color:var(--muted);letter-spacing:.3px}
+.head-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{font-size:12px;color:var(--muted);border:1px solid var(--line);padding:4px 10px;border-radius:99px;background:var(--panel2);white-space:nowrap}
+.pill b{color:var(--text);font-weight:600}
+.btn{
+  border:1px solid var(--line2);background:rgba(30,41,59,.6);color:var(--text);
+  padding:7px 13px;border-radius:9px;font-size:13px;transition:.15s;white-space:nowrap;
+}
+.btn:hover{border-color:rgba(148,163,184,.55);background:rgba(51,65,85,.65);transform:translateY(-1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.primary{border-color:transparent;background:linear-gradient(135deg,#6366f1,#0ea5e9);box-shadow:0 4px 18px rgba(79,70,229,.35)}
+.btn.primary:hover{filter:brightness(1.12)}
+.btn.ghost{background:transparent}
+.btn.small{padding:5px 10px;font-size:12px;border-radius:7px}
+.mini{
+  border:1px solid var(--line2);background:rgba(30,41,59,.5);color:var(--muted);
+  padding:2px 8px;border-radius:6px;font-size:11px;transition:.15s;
+}
+.mini:hover{color:var(--text);border-color:var(--cyan)}
+.mini.ghost{background:transparent}
+
+main{max-width:1720px;margin:0 auto;padding:6px 26px 10px}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.stat{
+  position:relative;overflow:hidden;padding:13px 16px 12px;border-radius:14px;
+  background:linear-gradient(180deg,rgba(30,41,59,.66),rgba(15,23,42,.62));border:1px solid var(--line);
+  backdrop-filter:blur(8px);min-width:0;
+}
+.stat::after{content:"";position:absolute;left:0;top:0;width:100%;height:2px;background:linear-gradient(90deg,var(--c,#6366f1),transparent)}
+.stat .label{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.stat .value{font-size:26px;font-weight:700;letter-spacing:.3px;line-height:1.25;margin-top:2px;font-variant-numeric:tabular-nums}
+.stat .sub{font-size:11.5px;color:var(--muted);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.9em;word-break:keep-all}
+.stat .value small{font-size:13px;font-weight:500;color:var(--muted)}
+.kindbar{display:flex;height:4px;border-radius:4px;overflow:hidden;background:rgba(148,163,184,.15);margin-top:6px}
+.kindbar i{display:block;height:100%}
+
+.grid{display:grid;grid-template-columns:305px minmax(0,1fr) 392px;gap:14px;align-items:start}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.panel{
+  background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px 15px;
+  backdrop-filter:blur(10px);box-shadow:0 14px 40px rgba(2,6,23,.28);min-width:0;
+}
+.panel-title{font-size:13.5px;font-weight:650;letter-spacing:.3px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.panel-title .hint{font-size:11.5px;font-weight:400;color:var(--faint)}
+.sticky{position:sticky;top:12px}
+.empty{color:var(--faint);font-size:12.5px;padding:12px 6px;text-align:center}
+.sub-title{font-size:11.5px;color:var(--muted);margin:12px 0 6px;letter-spacing:.4px}
+.tag{
+  display:inline-flex;align-items:center;font-size:10.5px;padding:1px 6px;border-radius:5px;
+  border:1px solid var(--line2);color:var(--muted);background:rgba(30,41,59,.5);white-space:nowrap;
+}
+.tag.active{color:#7dd3fc;border-color:rgba(56,189,248,.45);background:rgba(56,189,248,.1)}
+.tag.champ{color:#fbbf24;border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.1)}
+.tag.cand{color:#c4b5fd;border-color:rgba(167,139,250,.4);background:rgba(167,139,250,.1)}
+.tag.fault{color:#fca5a5;border-color:rgba(248,113,113,.45);background:rgba(248,113,113,.12)}
+.tag.tok{color:#93c5fd;border-color:rgba(96,165,250,.35);background:rgba(96,165,250,.08)}
+.tag.evict{color:#fcd34d;border-color:rgba(252,211,77,.35);background:rgba(252,211,77,.08)}
+.tag.shared{color:var(--faint);border-style:dashed}
+
+/* branches */
+.list{display:flex;flex-direction:column;gap:6px;max-height:340px;overflow:auto}
+.branch{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 10px;border-radius:10px;border:1px solid transparent;cursor:pointer;transition:.15s;
+}
+.branch:hover{background:rgba(51,65,85,.4)}
+.branch.sel{background:rgba(99,102,241,.14);border-color:rgba(99,102,241,.45)}
+.branch-name{font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:5px;flex-wrap:wrap;word-break:break-all}
+.branch-sub{font-size:11px;color:var(--faint);margin-top:2px}
+.score-pill{font-size:11px;font-weight:700;color:#0b1220;background:linear-gradient(135deg,#67e8f9,#818cf8);padding:0 6px;border-radius:99px}
+.branch-actions{flex-shrink:0}
+
+/* timeline */
+.timeline{display:flex;flex-direction:column;gap:2px;max-height:560px;overflow:auto;padding-right:2px;position:relative}
+.step{display:flex;gap:8px;padding:6px 6px 6px 2px;border-radius:9px;cursor:pointer;border:1px solid transparent;transition:.12s}
+.step:hover{background:rgba(51,65,85,.36)}
+.step.sel{background:rgba(34,211,238,.09);border-color:rgba(34,211,238,.35)}
+.step.shared{opacity:.62}
+.step-rail{display:flex;flex-direction:column;align-items:center;width:24px;flex-shrink:0}
+.dot{font-size:12px;line-height:1;width:22px;height:22px;display:grid;place-items:center;border-radius:7px;background:rgba(30,41,59,.85);border:1px solid var(--line)}
+.step.answer .dot{background:rgba(52,211,153,.15);border-color:rgba(52,211,153,.4)}
+.step.task .dot{background:rgba(245,158,11,.15);border-color:rgba(245,158,11,.4)}
+.step-body{flex:1;min-width:0}
+.step-head{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.step-title{font-size:12px;font-weight:650}
+.seq{font-size:10.5px;color:var(--faint);font-family:var(--mono)}
+.step-text{font-size:11.5px;color:var(--muted);margin-top:2px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+.mini-bar{height:3px;border-radius:3px;background:rgba(148,163,184,.14);margin-top:5px;overflow:hidden}
+.mini-bar i{display:block;height:100%;background:linear-gradient(90deg,#6366f1,#22d3ee)}
+
+/* context */
+.ctx-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.ctx-top .big{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+.ctx-counts{display:flex;gap:6px;flex-wrap:wrap;padding-top:6px}
+.bar{display:flex;height:16px;border-radius:8px;overflow:hidden;background:rgba(148,163,184,.12);margin:10px 0 8px;border:1px solid var(--line);gap:1px}
+.bar .seg{display:block;height:100%;min-width:2px;transition:width .3s}
+.bar .seg.sys{background:repeating-linear-gradient(45deg,#64748b,#64748b 3px,#475569 3px,#475569 6px)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 11px;font-size:11px;color:var(--muted)}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.faults{margin-top:10px;padding:8px 10px;border-radius:9px;background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.25)}
+.fault-row{font-size:11.5px;color:#fecaca;font-family:var(--mono);padding:1px 0;word-break:break-all}
+.entries{display:flex;flex-direction:column;gap:4px}
+.entry{
+  display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:8px;
+  background:rgba(30,41,59,.45);border:1px solid transparent;cursor:pointer;font-size:12px;min-width:0;
+}
+.entry:hover{border-color:var(--line2);background:rgba(51,65,85,.5)}
+.dotc{width:8px;height:8px;border-radius:3px;flex-shrink:0}
+.pid{font-family:var(--mono);font-size:11px;color:var(--cyan);flex-shrink:0}
+.etitle{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.reason{font-size:10px;padding:0 5px;border-radius:4px;background:rgba(148,163,184,.13);color:var(--muted);flex-shrink:0}
+.reason.r-fault-in{background:rgba(248,113,113,.2);color:#fca5a5}
+.reason.r-task{background:rgba(245,158,11,.16);color:#fcd34d}
+.reason.r-memory{background:rgba(167,139,250,.2);color:#c4b5fd}
+.reason.r-skill{background:rgba(52,211,153,.16);color:#6ee7b7}
+.reason.r-recent{background:rgba(56,189,248,.14);color:#7dd3fc}
+.etok{font-family:var(--mono);font-size:10.5px;color:var(--faint);flex-shrink:0}
+.evicted{display:flex;flex-wrap:wrap;gap:5px}
+.chip{
+  font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);
+  background:rgba(30,41,59,.55);color:var(--muted);cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.chip:hover{border-color:var(--cyan);color:var(--text)}
+.chip.ev{border-style:dashed;opacity:.8;text-decoration:line-through;text-decoration-color:rgba(248,113,113,.6)}
+
+/* tournaments */
+.tour{padding:10px 0;border-top:1px dashed var(--line)}
+.tour:first-child{border-top:0;padding-top:2px}
+.tour-task{font-size:11.5px;color:var(--muted);margin:3px 0 8px;word-break:break-word}
+.cands{display:flex;flex-direction:column;gap:7px}
+.cand{padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(30,41,59,.4);cursor:pointer;transition:.15s}
+.cand:hover{border-color:var(--line2)}
+.cand.win{border-color:rgba(251,191,36,.45);background:linear-gradient(180deg,rgba(251,191,36,.08),rgba(30,41,59,.4))}
+.cand-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cand-name{font-size:12.5px;font-weight:650;word-break:break-all}
+.cand-score{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;color:#7dd3fc}
+.cand.win .cand-score{color:#fbbf24}
+.cbar{height:5px;border-radius:5px;background:rgba(148,163,184,.14);overflow:hidden;margin:5px 0 6px}
+.cbar i{display:block;height:100%;background:linear-gradient(90deg,#6366f1,#22d3ee);border-radius:5px}
+.cand.win .cbar i{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
+.checks{display:flex;flex-wrap:wrap;gap:4px}
+.chk{font-size:10px;padding:1px 6px;border-radius:5px;border:1px solid var(--line);color:var(--muted)}
+.chk.ok{color:#86efac;border-color:rgba(52,211,153,.3);background:rgba(52,211,153,.07)}
+.chk.part{color:#fcd34d;border-color:rgba(245,158,11,.3);background:rgba(245,158,11,.07)}
+details.answer{margin-top:6px}
+details.answer summary{font-size:11px;color:var(--muted);cursor:pointer;outline:none}
+details.answer pre{
+  margin:6px 0 0;padding:9px 11px;border-radius:8px;background:rgba(2,6,23,.55);border:1px solid var(--line);
+  font-family:var(--mono);font-size:11px;line-height:1.6;white-space:pre-wrap;word-break:break-word;max-height:260px;overflow:auto;color:#cbd5e1;
+}
+
+/* events */
+.events{display:flex;flex-direction:column;gap:3px;max-height:230px;overflow:auto}
+.ev{display:flex;align-items:baseline;gap:6px;font-size:11.5px;padding:2px 0;min-width:0}
+.ev-ico{width:16px;flex-shrink:0;text-align:center}
+.ev-time{font-family:var(--mono);font-size:10.5px;color:var(--faint);flex-shrink:0}
+.ev-type{font-family:var(--mono);font-size:10.5px;color:var(--violet);flex-shrink:0}
+.ev-text{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* inspector */
+.insp-head{display:flex;align-items:center;gap:7px;margin-bottom:6px;flex-wrap:wrap}
+.insp-kind{font-size:11px;color:var(--cyan);background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.3);padding:1px 8px;border-radius:99px}
+.kind-dot{width:9px;height:9px;border-radius:3px}
+.insp-head .mini{margin-left:auto}
+.insp-title{font-size:15px;word-break:break-word;margin:2px 0 8px;line-height:1.4}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+.kv>div{background:rgba(30,41,59,.45);border:1px solid var(--line);border-radius:8px;padding:5px 9px;display:flex;justify-content:space-between;gap:6px;font-size:11.5px;min-width:0}
+.kv span{color:var(--faint);flex-shrink:0}
+.kv b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.thought{font-size:12.5px;color:#cbd5e1;background:rgba(30,41,59,.45);border-left:2px solid var(--accent);padding:7px 10px;border-radius:0 8px 8px 0;word-break:break-word}
+.page-content{
+  margin:0;padding:10px 12px;border-radius:10px;background:rgba(2,6,23,.6);border:1px solid var(--line);
+  font-family:var(--mono);font-size:12px;line-height:1.65;white-space:pre-wrap;word-break:break-word;
+  max-height:380px;overflow:auto;color:#dbe6f5;
+}
+.page-content.small{font-size:11px;max-height:170px}
+.insp-actions{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}
+
+footer{text-align:center;font-size:11.5px;color:var(--faint);padding:16px 10px 24px}
+.toast{
+  position:fixed;right:20px;bottom:20px;z-index:50;max-width:420px;
+  background:rgba(15,23,42,.95);border:1px solid rgba(52,211,153,.45);color:#d1fae5;
+  padding:9px 14px;border-radius:11px;font-size:12.5px;box-shadow:0 10px 30px rgba(0,0,0,.45);
+  opacity:0;transform:translateY(8px);pointer-events:none;transition:.2s;
+}
+.toast.show{opacity:1;transform:none}
+.toast.err{border-color:rgba(248,113,113,.55);color:#fecaca}
+
+@media (max-width:1320px){
+  .grid{grid-template-columns:270px minmax(0,1fr) 340px}
+  .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:1080px){
+  .grid{grid-template-columns:1fr}
+  .col.left{order:2} .col.center{order:1} .col.right{order:3}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sticky{position:static}
+  header,main{padding-left:14px;padding-right:14px}
+  .timeline{max-height:340px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">◈</div>
+    <div>
+      <h1>MindVM <span class="ver">v0.1</span></h1>
+      <p>上下文虚拟内存 · Agent 时间机器 · 锦标赛选优</p>
+    </div>
+  </div>
+  <div class="head-actions">
+    <span id="activePill" class="pill"></span>
+    <button id="btnTournament" class="btn primary">▶ 运行锦标赛</button>
+    <button id="btnGc" class="btn">🧹 整理记忆</button>
+    <button id="btnRefresh" class="btn ghost">⟳ 刷新</button>
+  </div>
+</header>
+
+<main>
+  <section id="stats" class="stats"></section>
+  <section class="grid">
+    <div class="col left">
+      <div class="panel">
+        <div class="panel-title">🌿 分支 <span class="hint">从检查点分叉出的候选推演</span></div>
+        <div id="branches" class="list"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">🧭 时间线 <span class="hint">点击步骤查看当时上下文窗口</span></div>
+        <div id="timeline" class="timeline"></div>
+      </div>
+    </div>
+    <div class="col center">
+      <div class="panel">
+        <div class="panel-title" id="ctxTitle">🧠 上下文窗口 <span class="hint">驻留页面 · 换入换出 · 缺页中断</span></div>
+        <div id="context"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">🏆 锦标赛 <span class="hint">同一检查点分叉，按 100 分量表选优</span></div>
+        <div id="tournaments"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">📡 飞行记录 <span class="hint">缺页 / 记忆 / 分支 / GC 事件</span></div>
+        <div id="events" class="events"></div>
+      </div>
+    </div>
+    <div class="col right">
+      <div class="panel sticky">
+        <div class="panel-title">🔎 检查器 <span class="hint">步骤 / 页面详情</span></div>
+        <div id="inspector"></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>全部数据来自本地 SQLite · 纯 Python 标准库 · 无需联网</footer>
+<div id="toast" class="toast"></div>
+
+<script>
+const KIND_META = {
+  system: {color:"#cbd5e1", label:"系统"},
+  task: {color:"#f59e0b", label:"任务"},
+  doc: {color:"#38bdf8", label:"资料"},
+  memory: {color:"#a78bfa", label:"记忆"},
+  skill: {color:"#34d399", label:"技能"},
+  tool_result: {color:"#64748b", label:"工具结果"},
+  episode: {color:"#94a3b8", label:"思考"},
+  answer: {color:"#f472b6", label:"答复"}
+};
+const REASON_LABELS = {
+  "system":"系统", task:"任务", "fault-in":"缺页换入", recent:"最近",
+  memory:"记忆", skill:"技能", relevant:"语义相关", prefetch:"预取", history:"历史"
+};
+const EVENT_ICONS = {
+  page_fault:"⚡", memory_add:"🧠", fork:"🌿", rewind:"⏪", tournament:"🏆",
+  gc:"🧹", gc_merge:"🧹", skill_call:"🛠", run_start:"▶", run_end:"■", activate:"📌"
+};
+
+let state = null;
+let selectedBranch = null;
+let selectedStepId = null;
+let selectedPageId = null;
+let pageCache = {};
+let pageIndex = {};
+let busy = false;
+let toastTimer = null;
+let lastStateSig = null;
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const fmt = (n) => Number(n || 0).toLocaleString("en-US");
+const pad2 = (n) => String(n).padStart(2, "0");
+
+function preview(text, n) {
+  const one = String(text ?? "").replace(/\s+/g, " ").trim();
+  return one.length > n ? one.slice(0, n) + "…" : one;
+}
+function toast(msg, isErr) {
+  const el = $("toast");
+  el.textContent = msg;
+  el.className = "toast show" + (isErr ? " err" : "");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = "toast"; }, 3400);
+}
+function branchName(id) {
+  const b = (state && state.branches || []).find(x => x.id === id);
+  return b ? b.name : id;
+}
+function currentStep() {
+  const steps = (state && state.selected && state.selected.steps) || [];
+  return steps.find(s => s.id === selectedStepId) || steps[steps.length - 1] || null;
+}
+function manifestOf(s) { return s && s.manifest ? s.manifest : null; }
+function setBusy(flag) {
+  ["btnTournament", "btnGc", "btnRefresh"].forEach(id => { const el = $(id); if (el) el.disabled = flag; });
+}
+
+async function refresh(manual) {
+  if (busy) return;
+  const q = selectedBranch ? ("?branch=" + encodeURIComponent(selectedBranch)) : "";
+  try {
+    const res = await fetch("/api/state" + q, {cache: "no-store"});
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    state = await res.json();
+    selectedBranch = state.selected_branch || selectedBranch;
+    pageIndex = {};
+    (state.pages || []).forEach(p => { pageIndex[p.id] = p; });
+    // 状态未变化时跳过全量重绘：避免轮询打断点击、悬停与文本选择
+    const sig = JSON.stringify(state);
+    if (!manual && sig === lastStateSig) return;
+    lastStateSig = sig;
+    const steps = (state.selected && state.selected.steps) || [];
+    if (steps.length) {
+      if (!steps.some(s => s.id === selectedStepId)) selectedStepId = steps[steps.length - 1].id;
+    } else {
+      selectedStepId = null;
+    }
+    render();
+    if (manual) toast("已刷新", false);
+  } catch (e) {
+    toast("刷新失败：" + e.message, true);
+  }
+}
+
+async function post(url, body, okMsg) {
+  if (busy) return null;
+  busy = true; setBusy(true);
+  let data = null;
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(body || {})
+    });
+    data = await res.json();
+    if (!res.ok || data.ok === false) throw new Error(data.error || ("HTTP " + res.status));
+    if (okMsg) toast(okMsg, false);
+  } catch (e) {
+    toast("操作失败：" + e.message, true);
+    data = null;
+  } finally {
+    busy = false; setBusy(false);
+  }
+  await refresh();
+  return data;
+}
+
+async function inspectPage(id) {
+  selectedPageId = id;
+  renderInspector();
+  try {
+    const res = await fetch("/api/page/" + id, {cache: "no-store"});
+    const data = await res.json();
+    if (data.ok) pageCache[id] = data.page;
+    else toast("页面加载失败：" + data.error, true);
+  } catch (e) {
+    toast(e.message, true);
+  }
+  if (selectedPageId === id) renderInspector();
+}
+
+/* ---------------------------------------------------------------- render */
+function render() {
+  if (!state) return;
+  renderStats();
+  renderBranches();
+  renderTimeline();
+  renderContext();
+  renderTournaments();
+  renderEvents();
+  renderInspector();
+  const active = state.active_branch ? branchName(state.active_branch) : "—";
+  $("activePill").innerHTML = "活动分支 <b>" + esc(active) + "</b>";
+}
+
+function renderStats() {
+  const st = state.stats || {};
+  const step = currentStep();
+  const m = manifestOf(step);
+  const used = m ? m.used_tokens : 0;
+  const budget = m ? m.budget : 0;
+  const pct = budget ? Math.round(used / budget * 100) : 0;
+  const kinds = st.by_kind || [];
+  const total = st.pages || 1;
+  const kindColors = {doc:"#38bdf8", memory:"#a78bfa", skill:"#34d399", tool_result:"#64748b", task:"#f59e0b", answer:"#f472b6", skill:"#34d399"};
+  const bar = kinds.map(k => {
+    const w = (k.count / total * 100).toFixed(1);
+    return `<i style="width:${w}%;background:${kindColors[k.kind] || "#475569"}" title="${esc(k.kind)} ×${k.count}"></i>`;
+  }).join("");
+  const kindText = kinds.slice(0, 4).map(k => (KIND_META[k.kind] ? KIND_META[k.kind].label : k.kind) + " " + k.count).join(" · ");
+  const html = `
+    <div class="stat" style="--c:#38bdf8">
+      <div class="label">📚 页面池</div>
+      <div class="value">${fmt(st.pages)}</div>
+      <div class="sub">≈ ${fmt(st.page_tokens)} tokens · ${esc(kindText)}</div>
+      <div class="kindbar">${bar}</div>
+    </div>
+    <div class="stat" style="--c:#6366f1">
+      <div class="label">🧠 当前上下文</div>
+      <div class="value">${m ? used : "—"}${m ? `<small> / ${budget} tok · ${pct}%</small>` : ""}</div>
+      <div class="sub">${m ? `常驻 ${(m.entries || []).length} 页 · 空闲 ${Math.max(0, budget - used)} tok` : "选择步骤查看上下文窗口"}</div>
+    </div>
+    <div class="stat" style="--c:#f87171">
+      <div class="label">⚡ 缺页中断</div>
+      <div class="value">${fmt(st.faults)}</div>
+      <div class="sub">全库累计 · 按需把换出的页面换入</div>
+    </div>
+    <div class="stat" style="--c:#34d399">
+      <div class="label">🌿 分支</div>
+      <div class="value">${fmt(st.branches)}</div>
+      <div class="sub">锦标赛 ${fmt(st.tournaments)} 场 · 同一检查点写时复制分叉</div>
+    </div>
+    <div class="stat" style="--c:#a78bfa">
+      <div class="label">🧩 长期记忆</div>
+      <div class="value">${fmt(st.memories)}</div>
+      <div class="sub">kind=memory 存活页 · 分支谱系隔离</div>
+    </div>`;
+  $("stats").innerHTML = html;
+}
+
+function renderBranches() {
+  const branches = state.branches || [];
+  const box = $("branches");
+  if (!branches.length) { box.innerHTML = '<div class="empty">暂无分支</div>'; return; }
+  box.innerHTML = branches.map(b => {
+    const isSel = b.id === selectedBranch;
+    const isActive = b.id === state.active_branch;
+    const parent = branches.find(x => x.id === b.parent_id);
+    const score = b.score != null ? `<span class="score-pill">${b.score}</span>` : "";
+    return `<div class="branch ${isSel ? "sel" : ""}" data-id="${b.id}">
+      <div class="branch-main">
+        <div class="branch-name">${esc(b.name)} ${score}
+          ${isActive ? '<span class="tag active">活动</span>' : ""}
+          ${b.status === "champion" ? '<span class="tag champ">冠军</span>' : ""}
+          ${b.status === "candidate" ? '<span class="tag cand">候选</span>' : ""}
+        </div>
+        <div class="branch-sub">${b.parent_id ? "分叉自 " + esc(parent ? parent.name : b.parent_id) : "根分支"} · ${b.steps} 步${b.strategy ? " · 策略 " + esc(b.strategy) : ""}</div>
+      </div>
+      <div class="branch-actions">
+        ${isActive ? "" : `<button class="mini" data-act="activate" data-id="${b.id}" title="设为活动分支">设为活动</button>`}
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function renderTimeline() {
+  const steps = (state.selected && state.selected.steps) || [];
+  const box = $("timeline");
+  if (!steps.length) { box.innerHTML = '<div class="empty">该分支还没有步骤</div>'; return; }
+  box.innerHTML = steps.map(s => {
+    const m = manifestOf(s);
+    const used = m ? m.used_tokens : 0;
+    const budget = m ? m.budget : 0;
+    const pct = budget ? Math.min(100, Math.round(used / budget * 100)) : 0;
+    const faults = (s.faults || []).length;
+    const icon = s.type === "task" ? "📋" : s.type === "answer" ? "✅" : "🔧";
+    const title = s.type === "task" ? "任务" : s.type === "answer" ? "最终答复" : (s.tool || "调用工具");
+    const body = (s.type === "task" || s.type === "answer") ? s.content : (s.thought || s.content);
+    return `<div class="step ${s.id === selectedStepId ? "sel" : ""} ${esc(s.type)} ${s.own ? "" : "shared"}" data-step="${s.id}">
+      <div class="step-rail"><span class="dot">${icon}</span></div>
+      <div class="step-body">
+        <div class="step-head">
+          <span class="step-title">${esc(title)}</span><span class="seq">#${pad2(s.seq)}</span>
+          ${faults ? `<span class="tag fault">⚡ 缺页×${faults}</span>` : ""}
+          ${m ? `<span class="tag tok">${used}/${budget} tok</span>` : ""}
+          ${s.own ? "" : '<span class="tag shared">继承步骤</span>'}
+        </div>
+        <div class="step-text">${esc(preview(body, 110))}</div>
+        ${m ? `<div class="mini-bar"><i style="width:${pct}%"></i></div>` : ""}
+      </div>
+    </div>`;
+  }).join("");
+  const sel = box.querySelector(".step.sel");
+  if (sel) {
+    const top = sel.offsetTop;
+    if (top < box.scrollTop || top + sel.offsetHeight > box.scrollTop + box.clientHeight) {
+      box.scrollTop = Math.max(0, top - box.clientHeight / 2 + sel.offsetHeight / 2);
+    }
+  }
+}
+
+function renderContext() {
+  const step = currentStep();
+  const box = $("context");
+  if (!step) { box.innerHTML = '<div class="empty">选择一个步骤查看上下文窗口</div>'; return; }
+  const m = manifestOf(step);
+  if (!m) {
+    box.innerHTML = '<div class="empty">这是任务的起点，还没有构建上下文窗口。运行第一步后会生成页表。</div>';
+    return;
+  }
+  const budget = m.budget || 1;
+  const system = m.system_tokens || 0;
+  const entries = m.entries || [];
+  let segs = `<span class="seg sys" style="width:${(system / budget * 100).toFixed(2)}%" title="系统提示 ${system} tok"></span>`;
+  for (const e of entries) {
+    const meta = KIND_META[e.kind] || {color: "#94a3b8"};
+    segs += `<span class="seg" style="width:${(e.tokens / budget * 100).toFixed(2)}%;background:${meta.color}" title="p${e.page_id} ${esc(e.title)} · ${e.tokens} tok"></span>`;
+  }
+  const used = m.used_tokens || 0;
+  const pct = Math.round(used / budget * 100);
+  const free = Math.max(0, budget - used);
+  let html = `
+    <div class="ctx-top">
+      <div>
+        <span class="big">${used}</span><span class="muted"> / ${budget} tokens · ${pct}%</span>
+        <div class="muted small">常驻 ${entries.length} 页 + 系统提示 ${system} tok · 空闲 ${free} tok</div>
+      </div>
+      <div class="ctx-counts">
+        <span class="tag">#${pad2(step.seq)} ${esc(step.type === "task" ? "任务" : (step.tool || step.type))}</span>
+        ${(step.loaded || []).length ? `<span class="tag">换入 ${step.loaded.length}</span>` : ""}
+        ${(step.evicted || []).length ? `<span class="tag evict">换出 ${step.evicted.length}</span>` : ""}
+      </div>
+    </div>
+    <div class="bar">${segs}</div>
+    <div class="legend">${Object.entries(KIND_META).map(([k, v]) => `<span><i style="background:${v.color}"></i>${v.label}</span>`).join("")}</div>`;
+  if ((step.faults || []).length) {
+    html += `<div class="faults"><div class="sub-title" style="margin-top:0">⚡ 本步缺页中断</div>` +
+      step.faults.map(f => `<div class="fault-row">缺页换入 <b>p${f.page_id}</b> ${esc(f.title || "")}${(f.evicted || []).length ? ` <span class="muted">→ 换出 ${f.evicted.map(id => "p" + id).join(" ")}</span>` : ""}</div>`).join("") +
+      `</div>`;
+  }
+  html += `<div class="sub-title">常驻页面（按装配优先级排序，点击查看全文）</div><div class="entries">`;
+  for (const e of entries) {
+    const meta = KIND_META[e.kind] || {color: "#94a3b8"};
+    html += `<div class="entry" data-page="${e.page_id}">
+      <i class="dotc" style="background:${meta.color}"></i>
+      <span class="pid">p${e.page_id}</span>
+      <span class="etitle" title="${esc(e.title)}">${esc(e.title)}</span>
+      <span class="reason r-${esc(e.reason)}">${esc(REASON_LABELS[e.reason] || e.reason)}</span>
+      <span class="etok">${e.tokens} tok</span>
+    </div>`;
+  }
+  html += `</div>`;
+  if ((step.evicted || []).length) {
+    html += `<div class="sub-title">本步被换出 / 不在常驻集</div><div class="evicted">` +
+      step.evicted.map(id => {
+        const p = pageIndex[id];
+        return `<span class="chip ev" data-page="${id}">p${id} ${esc(p ? p.title : "")}</span>`;
+      }).join("") + `</div>`;
+  }
+  if ((step.loaded || []).length) {
+    html += `<div class="sub-title">本步新换入 ${step.loaded.length} 页</div><div class="evicted">` +
+      step.loaded.map(id => {
+        const p = pageIndex[id];
+        return `<span class="chip" data-page="${id}">p${id} ${esc(p ? p.title : "")}</span>`;
+      }).join("") + `</div>`;
+  }
+  box.innerHTML = html;
+}
+
+function renderTournaments() {
+  const tours = state.tournaments || [];
+  const box = $("tournaments");
+  if (!tours.length) { box.innerHTML = '<div class="empty">暂无锦标赛记录</div>'; return; }
+  box.innerHTML = tours.map(t => {
+    const cands = (t.candidates || []).slice().sort((a, b) => (b.score || 0) - (a.score || 0));
+    return `<div class="tour">
+      <div class="tour-head"><b>${esc(t.id)}</b><span class="muted small"> · 起点：${esc(t.base_branch_name || t.base_branch || "—")}</span></div>
+      <div class="tour-task">${esc(t.task)}</div>
+      <div class="cands">${cands.map(c => {
+        const checks = ((c.rubric || {}).checks) || [];
+        return `<div class="cand ${c.branch_id === t.winner_branch ? "win" : ""}" data-branch="${c.branch_id}">
+          <div class="cand-top">
+            <span class="cand-name">${c.branch_id === t.winner_branch ? "👑 " : ""}${esc(c.branch_name)}</span>
+            <span class="cand-score">${c.score}</span>
+          </div>
+          <div class="cbar"><i style="width:${Math.min(100, c.score || 0)}%"></i></div>
+          <div class="checks">${checks.map(k => `<span class="chk ${k.earned >= k.weight ? "ok" : "part"}" title="${esc(k.name)}：${k.earned}/${k.weight} ${esc(k.detail || "")}">${esc(k.name)} ${k.earned}/${k.weight}</span>`).join("")}</div>
+          <details class="answer"><summary>查看答复全文</summary><pre>${esc(c.answer || "")}</pre></details>
+        </div>`;
+      }).join("")}</div>
+    </div>`;
+  }).join("");
+}
+
+function renderEvents() {
+  const evs = state.events || [];
+  const box = $("events");
+  box.innerHTML = evs.slice(0, 16).map(ev => {
+    const d = ev.data || {};
+    let summary = "";
+    if (ev.type === "page_fault") {
+      summary = `缺页 p${d.page_id} ${d.title || ""}${(d.evicted || []).length ? " → 换出 " + d.evicted.map(x => "p" + x).join(" ") : ""}`;
+    } else if (ev.type === "memory_add") {
+      summary = `写入记忆 p${d.page_id}「${d.title || ""}」${d.dedup ? "（去重命中）" : ""}`;
+    } else if (ev.type === "fork") {
+      summary = `分支 ${branchName(ev.branch_id)} 分叉（检查点步骤 ${d.at_step != null ? d.at_step : "—"}）`;
+    } else if (ev.type === "rewind") {
+      summary = `回退到步骤 ${d.step_id}`;
+    } else if (ev.type === "tournament") {
+      summary = `冠军 ${d.winner} · ${JSON.stringify(d.scores || {})}`;
+    } else if (ev.type === "gc") {
+      summary = `扫描 ${d.scanned} 条记忆，合并 ${d.merged}，晋升 ${d.promoted}`;
+    } else if (ev.type === "skill_call") {
+      summary = `调用技能 ${d.skill}`;
+    } else if (ev.type === "run_start") {
+      summary = `开始推演：${d.task || ""}`;
+    } else if (ev.type === "run_end") {
+      summary = `推演结束，共 ${d.steps} 轮`;
+    } else if (ev.type === "activate") {
+      summary = `活动分支切换为 ${branchName(d.branch_id)}`;
+    } else {
+      summary = JSON.stringify(d).slice(0, 80);
+    }
+    const time = new Date((ev.ts || 0) * 1000).toLocaleTimeString("zh-CN", {hour12: false});
+    return `<div class="ev"><span class="ev-ico">${EVENT_ICONS[ev.type] || "•"}</span><span class="ev-time">${time}</span><span class="ev-type">${esc(ev.type)}</span><span class="ev-text" title="${esc(summary)}">${esc(summary)}</span></div>`;
+  }).join("") || '<div class="empty">暂无事件</div>';
+}
+
+function renderInspector() {
+  const box = $("inspector");
+  if (!state) { box.innerHTML = ""; return; }
+  if (selectedPageId != null) {
+    const p = pageCache[selectedPageId];
+    if (!p) { box.innerHTML = '<div class="empty">加载页面…</div>'; return; }
+    const meta = KIND_META[p.kind] || {color: "#94a3b8", label: p.kind};
+    const origin = p.origin_branch ? branchName(p.origin_branch) : "全局";
+    box.innerHTML = `
+      <div class="insp-head">
+        <span class="kind-dot" style="background:${meta.color}"></span>
+        <span class="insp-kind">${esc(meta.label)}</span><span class="pid">p${p.id}</span>
+        <button class="mini ghost" id="btnStepDetail">返回步骤</button>
+      </div>
+      <h3 class="insp-title">${esc(p.title)}</h3>
+      <div class="kv">
+        <div><span>tokens</span><b>${p.tokens}</b></div>
+        <div><span>重要性</span><b>${Number(p.importance).toFixed(2)}</b></div>
+        <div><span>访问次数</span><b>${p.access_count}</b></div>
+        <div><span>来源分支</span><b title="${esc(origin)}">${esc(origin)}</b></div>
+        <div><span>存活</span><b>${p.alive ? "是" : "已归档"}</b></div>
+        <div><span>合并到</span><b>${p.merged_into ? "p" + p.merged_into : "—"}</b></div>
+      </div>
+      ${(p.links && p.links.length) ? `<div class="sub-title">链接</div><div class="evicted">${p.links.map(l => `<span class="chip">${esc(l.rel)} → p${l.dst}</span>`).join("")}</div>` : ""}
+      <div class="sub-title">内容</div>
+      <pre class="page-content">${esc(p.content)}</pre>`;
+    const back = $("btnStepDetail");
+    if (back) back.onclick = () => { selectedPageId = null; renderInspector(); };
+    return;
+  }
+  const step = currentStep();
+  if (!step) { box.innerHTML = '<div class="empty">选择步骤或页面查看详情</div>'; return; }
+  const kindLabel = step.type === "task" ? "任务" : step.type === "answer" ? "最终答复" : "工具步骤";
+  let html = `<div class="insp-head"><span class="insp-kind">${kindLabel}</span><span class="pid">#${pad2(step.seq)} · step ${step.id}</span></div>`;
+  if (step.type === "turn") {
+    html += `<div class="kv">
+      <div><span>工具</span><b>${esc(step.tool)}</b></div>
+      <div><span>缺页中断</span><b>${(step.faults || []).length}</b></div>
+      <div><span>新换入</span><b>${(step.loaded || []).length}</b></div>
+      <div><span>被换出</span><b>${(step.evicted || []).length}</b></div>
+    </div>`;
+    if (step.thought) html += `<div class="sub-title">思考</div><div class="thought">${esc(step.thought)}</div>`;
+    html += `<div class="sub-title">工具参数</div><pre class="page-content small">${esc(JSON.stringify(step.args || {}, null, 2))}</pre>`;
+    if (step.result_preview) html += `<div class="sub-title">结果预览</div><div class="thought">${esc(step.result_preview)}</div>`;
+  } else {
+    html += `<div class="sub-title">${step.type === "task" ? "任务文本" : "答复全文"}</div><pre class="page-content">${esc(step.content)}</pre>`;
+  }
+  if (step.page_id) {
+    const brief = pageIndex[step.page_id] || {};
+    html += `<div class="sub-title">代表页面</div><div class="evicted"><span class="chip" data-inspect="${step.page_id}">查看 p${step.page_id} ${esc(brief.title || "")}</span></div>`;
+  }
+  html += `<div class="insp-actions">
+    <button class="btn small" id="btnForkStep">🌿 从该步骤分叉</button>
+    ${step.type !== "task" ? '<button class="btn small ghost" id="btnRewindStep">⏪ 回退到该步</button>' : ""}
+  </div>`;
+  box.innerHTML = html;
+
+  const chip = box.querySelector("[data-inspect]");
+  if (chip) chip.onclick = () => inspectPage(parseInt(chip.dataset.inspect, 10));
+  const bf = $("btnForkStep");
+  if (bf) bf.onclick = async () => {
+    const name = prompt("新分支名称（留空则自动命名）：", "");
+    if (name === null) return;
+    const data = await post("/api/fork", {branch_id: selectedBranch, step_id: step.id, name: name.trim() || undefined});
+    if (data && data.branch) {
+      selectedBranch = data.branch.id; selectedStepId = null; selectedPageId = null;
+      toast("已分叉出新分支：" + data.branch.name, false);
+      await refresh();
+    }
+  };
+  const br = $("btnRewindStep");
+  if (br) br.onclick = async () => {
+    if (!confirm("将当前分支回退到该步骤？之后被回退的历史仍保留在步骤图中。")) return;
+    await post("/api/rewind", {branch_id: selectedBranch, step_id: step.id}, "已回退，可继续推演");
+    selectedStepId = null; selectedPageId = null;
+    await refresh();
+  };
+}
+
+/* ------------------------------------------------------------- listeners */
+$("branches").addEventListener("click", async (ev) => {
+  const btn = ev.target.closest("button[data-act]");
+  if (btn) {
+    ev.stopPropagation();
+    if (btn.dataset.act === "activate") await post("/api/activate", {branch_id: btn.dataset.id}, "活动分支已切换");
+    return;
+  }
+  const card = ev.target.closest(".branch");
+  if (card && card.dataset.id !== selectedBranch) {
+    selectedBranch = card.dataset.id;
+    selectedStepId = null; selectedPageId = null;
+    await refresh();
+  }
+});
+
+$("timeline").addEventListener("click", (ev) => {
+  const el = ev.target.closest(".step");
+  if (!el) return;
+  selectedStepId = parseInt(el.dataset.step, 10);
+  selectedPageId = null;
+  renderTimeline(); renderContext(); renderInspector(); renderStats();
+});
+
+$("context").addEventListener("click", (ev) => {
+  const el = ev.target.closest("[data-page]");
+  if (el) inspectPage(parseInt(el.dataset.page, 10));
+});
+
+$("tournaments").addEventListener("click", async (ev) => {
+  if (ev.target.closest("details")) return;
+  const el = ev.target.closest(".cand");
+  if (!el) return;
+  if (el.dataset.branch !== selectedBranch) {
+    selectedBranch = el.dataset.branch;
+    selectedStepId = null; selectedPageId = null;
+    await refresh();
+  }
+});
+
+$("btnRefresh").onclick = () => refresh(true);
+$("btnGc").onclick = async () => {
+  const data = await post("/api/gc", {branch_id: selectedBranch});
+  if (data) {
+    const g = data.gc;
+    toast(`记忆整理完成：扫描 ${g.scanned} 条，合并 ${g.merged.length} 组，晋升 ${g.promoted.length} 条`, false);
+  }
+};
+$("btnTournament").onclick = async () => {
+  const task = prompt("输入任务（留空使用内置演示任务）：", "");
+  if (task === null) return;
+  const data = await post("/api/tournament", {
+    branch_id: selectedBranch || state.active_branch,
+    task: task.trim() || undefined
+  });
+  if (data && data.tournament) {
+    const t = data.tournament;
+    const top = Math.max(...Object.values(t.scores || {x: 0}));
+    toast(`锦标赛完成：冠军 ${t.winner}（${top} 分）`, false);
+    if (t.winner_branch) {
+      selectedBranch = t.winner_branch; selectedStepId = null; selectedPageId = null;
+      await refresh();
+    }
+  }
+};
+
+/* ------------------------------------------------------------------- init */
+refresh().then(() => {
+  setInterval(() => { if (!document.hidden && !busy) refresh(); }, 3000);
+});
+</script>
+</body>
+</html>
